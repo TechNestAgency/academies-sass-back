@@ -16,23 +16,49 @@ class LessonResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'academy' => new AcademyResource($this->whenLoaded('academy')),
-            'teacher' => new TeacherResource($this->whenLoaded('teacher')),
-            'students' => StudentResource::collection($this->whenLoaded('students')),
-            'title' => $this->title,
-            'description' => $this->description,
+            'student_id' => $this->student_id,
+            'teacher_id' => $this->teacher_id,
+            'academy_id' => $this->academy_id,
             'subject' => $this->subject,
-            'duration_minutes' => $this->duration_minutes,
-            'price' => $this->price,
+            'start_time' => $this->start_time->toISOString(),
+            'end_time' => $this->end_time->toISOString(),
+            'duration' => $this->duration,
             'status' => $this->status,
-            'scheduled_at' => $this->scheduled_at,
-            'completed_at' => $this->completed_at,
-            'notes' => $this->notes,
-            'materials' => $this->materials,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'content' => $this->content,
+            'student_notes' => $this->student_notes,
+            'teacher_notes' => $this->teacher_notes,
+            'created_at' => $this->created_at->toISOString(),
+            'updated_at' => $this->updated_at->toISOString(),
+            
+            // Relationships
+            'student' => $this->whenLoaded('student', function () {
+                return [
+                    'id' => $this->student->id,
+                    'name' => $this->student->name,
+                    'email' => $this->student->email,
+                ];
+            }),
+            'teacher' => $this->whenLoaded('teacher', function () {
+                return [
+                    'id' => $this->teacher->id,
+                    'name' => $this->teacher->name,
+                    'email' => $this->teacher->email,
+                ];
+            }),
+            'academy' => $this->whenLoaded('academy', function () {
+                return [
+                    'id' => $this->academy->id,
+                    'name' => $this->academy->name,
+                ];
+            }),
+            
+            // Computed attributes
+            'duration_hours' => $this->duration / 60,
+            'formatted_duration' => $this->getFormattedDuration(),
+            'is_completed' => $this->isCompleted(),
+            'is_in_progress' => $this->isInProgress(),
+            'is_scheduled' => $this->isScheduled(),
+            'is_cancelled' => $this->isCancelled(),
         ];
     }
 }
-
-

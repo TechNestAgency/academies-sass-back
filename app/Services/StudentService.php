@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Student;
-use App\Models\Timetable;
 use App\Models\Attendance;
 use App\Models\Lesson;
 use App\Models\User;
@@ -347,18 +346,6 @@ class StudentService
         return $this->update($studentId, $data);
     }
 
-    /**
-     * Get student timetable
-     */
-    public function getTimetable($studentId)
-    {
-        return Timetable::where('student_id', $studentId)
-            ->where('is_active', true)
-            ->with(['teacher.user', 'lesson'])
-            ->orderBy('day_of_week')
-            ->orderBy('start_time')
-            ->get();
-    }
 
     /**
      * Get student attendance

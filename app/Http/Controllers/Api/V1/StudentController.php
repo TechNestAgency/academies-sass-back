@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\StudentResource;
-use App\Http\Resources\Api\V1\TimetableResource;
 use App\Http\Resources\Api\V1\AttendanceResource;
 use App\Http\Resources\Api\V1\LessonResource;
 use App\Services\StudentService;
@@ -427,17 +426,6 @@ class StudentController extends Controller
         return $this->update($request, $studentId);
     }
 
-    /**
-     * Get student timetable
-     */
-    public function timetable($studentId): JsonResponse
-    {
-        $timetable = $this->studentService->getTimetable($studentId);
-        
-        return response()->json([
-            'data' => TimetableResource::collection($timetable)
-        ]);
-    }
 
     /**
      * Get student attendance

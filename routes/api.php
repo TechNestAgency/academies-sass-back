@@ -10,8 +10,9 @@ use App\Http\Controllers\Api\V1\SubscriptionPlanController;
 use App\Http\Controllers\Api\V1\TeacherController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\LessonController;
+use App\Http\Controllers\Api\V1\TimetableLessonController;
 use App\Http\Controllers\Api\V1\ReportController;
-use App\Http\Controllers\Api\V1\TimetableController;
+use App\Http\Controllers\Api\V1\WhatsAppWebhookController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +35,10 @@ Route::prefix('v1')->group(function () {
     
     // Public academy info
     Route::get('/academies/{slug}', [AcademyController::class, 'showPublic']);
+    
+    // WhatsApp webhook (public routes)
+    Route::get('/whatsapp/webhook', [WhatsAppWebhookController::class, 'verify']);
+    Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'webhook']);
     
     // Test endpoint
     Route::get('/test', function () {
@@ -138,9 +143,25 @@ Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
     Route::middleware(['role:student|academy_admin'])->group(function () {
         Route::get('/students/{student}/profile', [StudentController::class, 'profile']);
         Route::put('/students/{student}/profile', [StudentController::class, 'updateProfile']);
-        Route::get('/students/{student}/timetable', [StudentController::class, 'timetable']);
         Route::get('/students/{student}/attendance', [StudentController::class, 'attendance']);
         Route::get('/students/{student}/lessons', [StudentController::class, 'lessons']);
+    });
+    
+    // Timetable Lesson management (academy_admin, teacher)
+    Route::middleware(['role:academy_admin|teacher'])->group(function () {
+        // Specific routes must be defined BEFORE apiResource to prevent conflicts
+        Route::get('/timetable-lessons/student/{studentId}', [TimetableLessonController::class, 'getByStudent']);
+        Route::get('/timetable-lessons/teacher/{teacherId}', [TimetableLessonController::class, 'getByTeacher']);
+        Route::get('/timetable-lessons/statistics', [TimetableLessonController::class, 'getStatistics']);
+        Route::post('/timetable-lessons/bulk', [TimetableLessonController::class, 'bulkCreate']);
+        Route::patch('/timetable-lessons/{id}/status', [TimetableLessonController::class, 'updateStatus']);
+        Route::get('/timetable-lessons/date-range', [TimetableLessonController::class, 'getByDateRange']);
+        Route::get('/timetable-lessons/today', [TimetableLessonController::class, 'getToday']);
+        Route::get('/timetable-lessons/upcoming', [TimetableLessonController::class, 'getUpcoming']);
+        Route::get('/timetable-lessons/with-stats', [TimetableLessonController::class, 'getLessonsWithStats']);
+        
+        // apiResource must be last to avoid conflicts
+        Route::apiResource('timetable-lessons', TimetableLessonController::class);
     });
     
     // Lesson management
@@ -179,33 +200,7 @@ Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
         Route::get('/reports/students', [ReportController::class, 'students']);
     });
     
-    // Timetable management (Academy Admin)
-    Route::middleware(['role:academy_admin'])->group(function () {
-        Route::apiResource('timetables', TimetableController::class);
-        Route::post('/timetables/check-conflicts', [TimetableController::class, 'checkConflicts']);
-        Route::post('/timetables/bulk', [TimetableController::class, 'bulkStore']);
-        Route::get('/timetables/student/{student}', [TimetableController::class, 'studentTimetable']);
-        
-        // Room management
-        Route::get('/rooms', [TimetableController::class, 'getRooms']);
-        Route::post('/rooms', [TimetableController::class, 'storeRoom']);
-        
-        // Academic calendar
-        Route::get('/academic-calendar', [TimetableController::class, 'getAcademicCalendar']);
-        Route::post('/academic-calendar', [TimetableController::class, 'storeAcademicCalendar']);
-        
-        // Schedule change requests management
-        Route::get('/schedule-change-requests', [TimetableController::class, 'getScheduleChangeRequests']);
-        Route::post('/schedule-change-requests/{changeRequest}/review', [TimetableController::class, 'reviewScheduleChangeRequest']);
-    });
     
-    // Teacher timetable features
-    Route::middleware(['role:teacher|academy_admin'])->group(function () {
-        Route::get('/teacher/timetable', [TimetableController::class, 'teacherTimetable']);
-        Route::get('/teacher/availability', [TimetableController::class, 'getAvailability']);
-        Route::post('/teacher/availability', [TimetableController::class, 'storeAvailability']);
-        Route::post('/teacher/schedule-change-request', [TimetableController::class, 'requestScheduleChange']);
-    });
 });
 
 

@@ -74,13 +74,6 @@ class Teacher extends Model
         return $this->hasMany(Lesson::class);
     }
 
-    /**
-     * Get the timetables for the teacher
-     */
-    public function timetables(): HasMany
-    {
-        return $this->hasMany(Timetable::class);
-    }
 
     /**
      * Get the students assigned to the teacher
@@ -92,13 +85,4 @@ class Teacher extends Model
             ->withTimestamps();
     }
 
-    /**
-     * Get the students assigned to the teacher through timetables (legacy)
-     */
-    public function timetableStudents(): BelongsToMany
-    {
-        return $this->belongsToMany(Student::class, 'timetables')
-            ->withPivot(['day_of_week', 'start_time', 'end_time', 'subject', 'notes', 'is_recurring', 'start_date', 'end_date', 'is_active'])
-            ->withTimestamps();
-    }
 }

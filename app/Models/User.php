@@ -26,6 +26,8 @@ class User extends Authenticatable
         'password',
         'avatar',
         'banned_at',
+        'academy_id',
+        'role',
     ];
 
     /**

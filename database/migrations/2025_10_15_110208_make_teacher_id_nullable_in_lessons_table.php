@@ -11,9 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('timetables', function (Blueprint $table) {
-            // Add event_type to differentiate between teacher and student events
-            $table->enum('event_type', ['teacher', 'student'])->default('student')->after('lesson_type');
+        Schema::table('lessons', function (Blueprint $table) {
+            $table->unsignedBigInteger('teacher_id')->nullable()->change();
         });
     }
 
@@ -22,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('timetables', function (Blueprint $table) {
-            $table->dropColumn('event_type');
+        Schema::table('lessons', function (Blueprint $table) {
+            $table->unsignedBigInteger('teacher_id')->nullable(false)->change();
         });
     }
 };

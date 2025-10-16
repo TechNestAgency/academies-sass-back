@@ -34,7 +34,6 @@ class RolePermissionSeeder extends Seeder
             'student.read',
             'student.update',
             'student.delete',
-            'student.view_timetable',
             'student.view_attendance',
             
             // Lesson permissions
@@ -104,7 +103,6 @@ class RolePermissionSeeder extends Seeder
         $teacher = Role::firstOrCreate(['name' => 'teacher']);
         $teacher->givePermissionTo([
             'student.read',
-            'student.view_timetable',
             'student.view_attendance',
             'lesson.create',
             'lesson.read',
@@ -120,7 +118,6 @@ class RolePermissionSeeder extends Seeder
         $student->givePermissionTo([
             'student.read',
             'student.update',
-            'student.view_timetable',
             'student.view_attendance',
             'lesson.read',
         ]);
